@@ -50,13 +50,35 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/textViewInfo" />
 
+            <Switch
+                android:id="@+id/switchAumentarVolume"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Aumentar Volume de Chama"
+                android:layout_margin="10dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/switchServico" />
+
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/constraintLayoutBotoes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/switchServico">
+                app:layout_constraintTop_toBottomOf="@id/switchAumentarVolume">
+
+                <TextView
+                    android:id="@+id/textViewPermissaoVolume"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="O Volume é aumentado na primeira "
+                    android:textSize="14dp"
+                    android:textColor="#000000"
+                    android:layout_margin="10dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/textViewPermissao"
@@ -68,7 +90,7 @@
                     android:layout_margin="10dp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toBottomOf="@id/textViewPermissaoVolume" />
 
                 <Button
                     android:id="@+id/buttonPermissaoContato"

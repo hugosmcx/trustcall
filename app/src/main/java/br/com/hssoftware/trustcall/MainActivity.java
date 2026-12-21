@@ -1,6 +1,7 @@
 package br.com.hssoftware.trustcall;
 
 import android.Manifest;
+import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -25,6 +26,7 @@ import androidx.core.view.WindowInsetsCompat;
 public class MainActivity extends AppCompatActivity {
 
     Switch switchServico;
+    Switch switchAumentarVolume;
 
     ConstraintLayout constraintLayoutBotoes;
 
@@ -47,11 +49,19 @@ public class MainActivity extends AppCompatActivity {
         });
 
         switchServico = findViewById(R.id.switchServico);
+        switchAumentarVolume = findViewById(R.id.switchAumentarVolume);
         constraintLayoutBotoes = findViewById(R.id.constraintLayoutBotoes);
 
         switchServico.setOnCheckedChangeListener((compoundButton, b) -> {
             setServicoAtivo(b);
             mostrarContainer(b);
+        });
+
+        switchAumentarVolume.setOnCheckedChangeListener((compoundButton, b) -> {
+            setAumentarVolume(b);
+            if (b && !temPermissaoPoliticaNotificacoes()) {
+                solicitaPermissaoPoliticaNotificacoes();
+            }
         });
 
         textViewPermissao = findViewById(R.id.textViewPermissao);
@@ -66,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         switchServico.setChecked(servicoAtivo());
+        switchAumentarVolume.setChecked(aumentarVolumeAtivo());
         mostrarContainer(servicoAtivo());
 
         checkAndRequestContactsPermission();
@@ -73,6 +84,16 @@ public class MainActivity extends AppCompatActivity {
 
     private void requestCallScreeningService() {
         startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+    }
+
+    private void solicitaPermissaoPoliticaNotificacoes() {
+        startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+    }
+
+    private boolean temPermissaoPoliticaNotificacoes() {
+        NotificationManager notificationManager =
+                (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        return notificationManager != null && notificationManager.isNotificationPolicyAccessGranted();
     }
 
 
@@ -118,10 +139,22 @@ public class MainActivity extends AppCompatActivity {
         return prefs.getBoolean("BLOQUEIO_ATIVO", false);
     }
 
+    private boolean aumentarVolumeAtivo() {
+        SharedPreferences prefs = getSharedPreferences("TRUST_CALL_PREFS", MODE_PRIVATE);
+        return prefs.getBoolean("AUMENTAR_VOLUME_ATIVO", false);
+    }
+
     private void setServicoAtivo(boolean enabled) {
         SharedPreferences prefs = getSharedPreferences("TRUST_CALL_PREFS", MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
         editor.putBoolean("BLOQUEIO_ATIVO", enabled);
+        editor.apply();
+    }
+
+    private void setAumentarVolume(boolean enabled) {
+        SharedPreferences prefs = getSharedPreferences("TRUST_CALL_PREFS", MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putBoolean("AUMENTAR_VOLUME_ATIVO", enabled);
         editor.apply();
     }
 
