@@ -1,3 +1,41 @@
 <resources>
     <string name="app_name">Trust Call</string>
+    <string name="voltar">Voltar</string>
+    <string name="configurar_volume_botao">Configurar contatos do volume</string>
+    <string name="volume_config_titulo">Volume do toque</string>
+    <string name="volume_aumentar_para">Aumentar o volume para:</string>
+    <string name="volume_modo_todos">Todos os contatos</string>
+    <string name="volume_modo_apenas_selecionados">Apenas contatos selecionados</string>
+    <string name="volume_modo_exceto">Todos os contatos exceto</string>
+    <string name="volume_permissao_contatos_msg">Para selecionar os contatos, conceda a permissão de acesso à agenda.</string>
+    <string name="volume_permitir_contatos">Permitir acesso aos contatos</string>
+    <string name="volume_limpar_selecao">Limpar</string>
+    <string name="volume_aviso_lista_vazia">Nenhum contato selecionado: o volume não será aumentado para nenhuma chamada.</string>
+    <string name="volume_buscar_contato">Buscar contato</string>
+    <string name="volume_sem_contatos">Nenhum contato com telefone encontrado na agenda.</string>
+    <string name="volume_busca_sem_resultados">Nenhum contato encontrado para esta busca.</string>
+    <string name="volume_resumo_todos">Ativo para todos os contatos</string>
+    <string name="volume_contatos_selecionados_zero">Nenhum contato selecionado</string>
+    <string name="volume_contatos_excluidos_zero">Nenhum contato excluído</string>
+    <string name="volume_resumo_exceto_zero">Todos os contatos (nenhum excluído)</string>
+    <plurals name="volume_contatos_selecionados">
+        <item quantity="zero">Nenhum contato selecionado</item>
+        <item quantity="one">%d contato selecionado</item>
+        <item quantity="other">%d contatos selecionados</item>
+    </plurals>
+    <plurals name="volume_contatos_excluidos">
+        <item quantity="zero">Nenhum contato excluído</item>
+        <item quantity="one">%d contato excluído</item>
+        <item quantity="other">%d contatos excluídos</item>
+    </plurals>
+    <plurals name="volume_resumo_apenas">
+        <item quantity="zero">Nenhum contato selecionado</item>
+        <item quantity="one">Apenas %d contato selecionado</item>
+        <item quantity="other">Apenas %d contatos selecionados</item>
+    </plurals>
+    <plurals name="volume_resumo_exceto">
+        <item quantity="zero">Todos os contatos (nenhum excluído)</item>
+        <item quantity="one">Todos os contatos exceto %d</item>
+        <item quantity="other">Todos os contatos exceto %d</item>
+    </plurals>
 </resources>

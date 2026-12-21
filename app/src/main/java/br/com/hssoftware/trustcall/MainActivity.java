@@ -3,15 +3,14 @@ package br.com.hssoftware.trustcall;
 import android.Manifest;
 import android.app.NotificationManager;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -23,10 +22,16 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.Set;
+
 public class MainActivity extends AppCompatActivity {
 
     Switch switchServico;
     Switch switchAumentarVolume;
+
+    LinearLayout containerConfigVolume;
+    Button buttonConfigurarVolume;
+    TextView textViewResumoVolume;
 
     ConstraintLayout constraintLayoutBotoes;
 
@@ -50,18 +55,34 @@ public class MainActivity extends AppCompatActivity {
 
         switchServico = findViewById(R.id.switchServico);
         switchAumentarVolume = findViewById(R.id.switchAumentarVolume);
+        containerConfigVolume = findViewById(R.id.containerConfigVolume);
+        buttonConfigurarVolume = findViewById(R.id.buttonConfigurarVolume);
+        textViewResumoVolume = findViewById(R.id.textViewResumoVolume);
         constraintLayoutBotoes = findViewById(R.id.constraintLayoutBotoes);
 
+        boolean isServicoAtivo = TrustCallPrefs.isServicoAtivo(this);
+        boolean isVolumeAtivo = TrustCallPrefs.isAumentarVolumeAtivo(this);
+
+        switchServico.setChecked(isServicoAtivo);
+        switchAumentarVolume.setChecked(isVolumeAtivo);
+        mostrarContainer(isServicoAtivo);
+        mostrarConfigVolume(isVolumeAtivo);
+
         switchServico.setOnCheckedChangeListener((compoundButton, b) -> {
-            setServicoAtivo(b);
+            TrustCallPrefs.setServicoAtivo(this, b);
             mostrarContainer(b);
         });
 
         switchAumentarVolume.setOnCheckedChangeListener((compoundButton, b) -> {
-            setAumentarVolume(b);
+            TrustCallPrefs.setAumentarVolumeAtivo(this, b);
+            mostrarConfigVolume(b);
             if (b && !temPermissaoPoliticaNotificacoes()) {
                 solicitaPermissaoPoliticaNotificacoes();
             }
+        });
+
+        buttonConfigurarVolume.setOnClickListener(view -> {
+            startActivity(new Intent(this, VolumeConfigActivity.class));
         });
 
         textViewPermissao = findViewById(R.id.textViewPermissao);
@@ -75,11 +96,44 @@ public class MainActivity extends AppCompatActivity {
             requestCallScreeningService();
         });
 
-        switchServico.setChecked(servicoAtivo());
-        switchAumentarVolume.setChecked(aumentarVolumeAtivo());
-        mostrarContainer(servicoAtivo());
-
         checkAndRequestContactsPermission();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        atualizarResumoVolume();
+        checkAndRequestContactsPermission();
+    }
+
+    private void mostrarConfigVolume(boolean mostrar) {
+        containerConfigVolume.setVisibility(mostrar ? View.VISIBLE : View.GONE);
+        if (mostrar) {
+            atualizarResumoVolume();
+        }
+    }
+
+    private void atualizarResumoVolume() {
+        TrustCallPrefs.ModoVolume modo = TrustCallPrefs.getModoAumentarVolume(this);
+        if (modo == TrustCallPrefs.ModoVolume.APENAS_SELECIONADOS) {
+            Set<String> selecionados = TrustCallPrefs.getContatosSelecionados(this);
+            int count = selecionados.size();
+            if (count == 0) {
+                textViewResumoVolume.setText(R.string.volume_contatos_selecionados_zero);
+            } else {
+                textViewResumoVolume.setText(getResources().getQuantityString(R.plurals.volume_resumo_apenas, count, count));
+            }
+        } else if (modo == TrustCallPrefs.ModoVolume.EXCETO_SELECIONADOS) {
+            Set<String> exceto = TrustCallPrefs.getContatosExceto(this);
+            int count = exceto.size();
+            if (count == 0) {
+                textViewResumoVolume.setText(R.string.volume_resumo_exceto_zero);
+            } else {
+                textViewResumoVolume.setText(getResources().getQuantityString(R.plurals.volume_resumo_exceto, count, count));
+            }
+        } else {
+            textViewResumoVolume.setText(R.string.volume_resumo_todos);
+        }
     }
 
     private void requestCallScreeningService() {
@@ -132,30 +186,6 @@ public class MainActivity extends AppCompatActivity {
         if (requestCode == CONTACTS_PERMISSION_REQUEST_CODE) {
             mostrarBotoes(grantResults.length > 0 && grantResults[0] != PackageManager.PERMISSION_GRANTED);
         }
-    }
-
-    private boolean servicoAtivo(){
-        SharedPreferences prefs = getSharedPreferences("TRUST_CALL_PREFS", MODE_PRIVATE);
-        return prefs.getBoolean("BLOQUEIO_ATIVO", false);
-    }
-
-    private boolean aumentarVolumeAtivo() {
-        SharedPreferences prefs = getSharedPreferences("TRUST_CALL_PREFS", MODE_PRIVATE);
-        return prefs.getBoolean("AUMENTAR_VOLUME_ATIVO", false);
-    }
-
-    private void setServicoAtivo(boolean enabled) {
-        SharedPreferences prefs = getSharedPreferences("TRUST_CALL_PREFS", MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
-        editor.putBoolean("BLOQUEIO_ATIVO", enabled);
-        editor.apply();
-    }
-
-    private void setAumentarVolume(boolean enabled) {
-        SharedPreferences prefs = getSharedPreferences("TRUST_CALL_PREFS", MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
-        editor.putBoolean("AUMENTAR_VOLUME_ATIVO", enabled);
-        editor.apply();
     }
 
 }
